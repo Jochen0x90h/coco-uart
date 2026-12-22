@@ -8,7 +8,8 @@ namespace coco {
 // Uart_UART_DMA
 
 Uart_UART_DMA::Uart_UART_DMA(Loop_Queue &loop, const UartInfo &uartInfo, gpio::Config rxPin, gpio::Config txPin,
-    const DmaInfo &dmaInfo, Hertz<> clock, uart::Config config, uart::Format format, int baudRate, int rxTimeout)
+    const DmaInfo &dmaInfo, nvic::Priority interruptPriority,
+    Hertz<> clock, uart::Config config, uart::Format format, int baudRate, int rxTimeout)
     : Uart(State::READY)
     , loop_(loop)
     , clock_(clock)
@@ -23,7 +24,7 @@ Uart_UART_DMA::Uart_UART_DMA(Loop_Queue &loop, const UartInfo &uartInfo, gpio::C
         .setRxTimeout(rxTimeout)
         .startTx();
     uartIrq_ = uartInfo.irq;
-    nvic::setPriority(uartIrq_, nvic::Priority::MEDIUM); // interrupt gets enabled in first call to start()
+    nvic::setPriority(uartIrq_, interruptPriority); // interrupt gets enabled in first call to start()
 
     // configure DMA channels
     auto [rxChannel, txChannel] = dmaInfo.enableClock<RxChannel::MODE, TxChannel::MODE>();
@@ -31,7 +32,7 @@ Uart_UART_DMA::Uart_UART_DMA(Loop_Queue &loop, const UartInfo &uartInfo, gpio::C
         .configure()
         .setSourceAddress(&uart->RDR);
     rxDmaIrq_ = dmaInfo.irq1;
-    nvic::setPriority(rxDmaIrq_, nvic::Priority::MEDIUM);
+    nvic::setPriority(rxDmaIrq_, interruptPriority);
     txChannel_ = txChannel
         .configure()
         .setDestinationAddress(&uart->TDR);

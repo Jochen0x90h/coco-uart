@@ -22,6 +22,7 @@ struct Drivers {
         gpio::PA9 | gpio::AF7, // USART1 TX (CN5 1)
         gpio::PA12 | gpio::AF7, // USART1 DE (CN10 12), only for testing, DE signal has no function
         dma::DMA1_CH1_CH2_INFO,
+        nvic::Priority::LOW,
         USART1_CLOCK,
 
         // use USART3

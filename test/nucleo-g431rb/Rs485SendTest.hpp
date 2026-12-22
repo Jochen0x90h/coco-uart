@@ -18,6 +18,7 @@ struct Drivers {
         gpio::PA9 | gpio::AF7, // USART1 TX (CN5 1)
         gpio::PA12, // DE (CN10 12)
         dma::DMA1_CH1_CH2_INFO,
+        nvic::Priority::LOW,
         USART1_CLOCK,
 
         //uart::USART2_INFO,

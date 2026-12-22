@@ -1,4 +1,4 @@
-#include <UartMonitor-Test.hpp>
+#include <UartMonitorTest.hpp>
 #include <coco/convert.hpp>
 #include <coco/debug.hpp>
 

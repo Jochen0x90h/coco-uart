@@ -3,16 +3,14 @@
 #include <coco/platform/Loop_TIM2.hpp>
 #include <coco/platform/Uart_UART_DMA.hpp>
 #include <coco/board/config.hpp>
-#include <coco/debug.hpp>
 
 
 using namespace coco;
 
 
-/// @brief Drivers for UartSend-Test
-/// Board: https://www.st.com/en/evaluation-tools/32f3348discovery.html
-/// Connect RX and TX to test the loopback:
-/// PA9 -> PA10
+/// @brief Drivers for Uart-Test
+/// Board: https://www.st.com/en/evaluation-tools/nucleo-h503rb.html
+/// Connect RX and TX to test the loopback
 struct Drivers {
     Loop_TIM2 loop{APB1_TIMER_CLOCK};
 
@@ -20,9 +18,11 @@ struct Drivers {
     Uart uart{loop,
         // use USART1
         uart::USART1_INFO,
-        gpio::PA10 | gpio::AF7, // USART1 RX (PA10)
-        gpio::PA9 | gpio::AF7, // USART1 TX (PA9)
-        dma::DMA1_CH5_CH4_INFO,
+        gpio::PB15 | gpio::AF4 | gpio::Config::PULL_UP, // USART1 RX (CN9 1)
+        gpio::PB14 | gpio::AF4, // USART1 TX (CN9 2)
+        //gpio::PA12 | gpio::AF7, // USART1 DE (CN10 12), only for testing, DE signal has no function
+        dma::DMA1_CH0_CH1_INFO,
+        nvic::Priority::LOW,
         USART1_CLOCK,
 
         uart::Config::DEFAULT,
@@ -40,7 +40,7 @@ extern "C" {
 void USART1_IRQHandler() {
     drivers.uart.UART_IRQHandler();
 }
-void DMA1_Channel5_IRQHandler() {
+void GPDMA1_Channel0_IRQHandler() {
     drivers.uart.DMA_Rx_IRQHandler();
 }
 }

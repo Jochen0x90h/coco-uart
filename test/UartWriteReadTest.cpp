@@ -1,4 +1,4 @@
-#include <UartWriteRead-Test.hpp>
+#include <UartWriteReadTest.hpp>
 #include <coco/Loop.hpp>
 #include <coco/debug.hpp>
 #include <coco/BufferWriter.hpp>

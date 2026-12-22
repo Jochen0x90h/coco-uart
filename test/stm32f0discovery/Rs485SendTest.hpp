@@ -20,6 +20,7 @@ struct Drivers {
         gpio::PA8, // DE (PA8)
         dma::DMA1_CH3_CH2_INFO,
         //dma::DMA1_CH5_CH4_INFO,
+        nvic::Priority::LOW,
         USART1_CLOCK,
 
         uart::Config::DEFAULT,

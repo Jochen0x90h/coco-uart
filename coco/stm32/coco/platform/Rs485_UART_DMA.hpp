@@ -29,16 +29,17 @@ public:
     /// @param txPin Rransmit pin (TX), alternative function (see data sheet) and configuration (e.g. INVERT, can be NONE)
     /// @param dePin Data enable pin (DE) and configuration (e.g. INVERT), can be any GPIO
     /// @param dmaInfo Info of DMA channels to use
+    /// @param priority Interrupt priority
     /// @param clock Peripheral clock frequency (e.g. APB1_CLOCK)
     /// @param config Configuration, see usart::Config. Typically usart::Config::DEFAULT will do the job.
     /// @param format Format, see usart::Format. Typically usart::Format::DEFAULT will do the job.
     /// @param baudRate Baud rate (e.g. 38400)
     /// @param rxTimeout Receiver timeout in bit times
-    Rs485_UART_DMA(Loop_Queue &loop, const UartInfo &uartInfo, gpio::Config rxPin, gpio::Config txPin, gpio::Config dePin,
-        const dma::DualInfo<> &dmaInfo, Hertz<> clock,
-        uart::Config config, uart::Format format, int baudRate, int rxTimeout)
-        : Uart_UART_DMA(loop, uartInfo, rxPin, txPin, dmaInfo, clock, configDe(config, dePin), format, baudRate,
-        rxTimeout)
+    Rs485_UART_DMA(Loop_Queue &loop, const UartInfo &uartInfo, gpio::Config rxPin, gpio::Config txPin,
+        gpio::Config dePin, const dma::DualInfo<> &dmaInfo, nvic::Priority interruptPriority,
+        Hertz<> clock, uart::Config config, uart::Format format, int baudRate, int rxTimeout)
+        : Uart_UART_DMA(loop, uartInfo, rxPin, txPin, dmaInfo, interruptPriority
+        , clock, configDe(config, dePin), format, baudRate, rxTimeout)
         , dePin_(dePin)
     {}
 

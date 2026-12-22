@@ -1,4 +1,4 @@
-#include <Rs485Send-Test.hpp>
+#include <UartTest.hpp>
 #include <coco/Loop.hpp>
 #include <coco/debug.hpp>
 #include <coco/BufferWriter.hpp>
@@ -8,21 +8,32 @@
 
 
 /*
-    This test periodically sends "Hello RS485".
+    This test echos all received characters back to the sender.
 */
 
 using namespace coco;
 
-Coroutine send(Loop &loop, Uart &rs485, Buffer &buffer) {
+
+Coroutine echo(Loop &loop, Uart &uart, Buffer &buffer) {
     while (true) {
         // wait until port is ready
         debug::out << "Wait for serial port...\n";
-        co_await rs485.untilReady();
+        co_await uart.untilReady();
 
         while (buffer.ready()) {
+            // receive something
+            co_await buffer.read();
+            int transferred = buffer.size();
+
+#ifdef NATIVE
+            std::cout << buffer.string() << std::endl;
+#else
             debug::toggleGreen();
-            co_await buffer.write("Hello RS485");
-            co_await loop.sleep(50ms);
+#endif
+            //co_await loop.sleep(500ms);
+
+            // send it back
+            co_await buffer.write(transferred);
         }
     }
 }
@@ -30,21 +41,22 @@ Coroutine send(Loop &loop, Uart &rs485, Buffer &buffer) {
 #ifdef NATIVE
 // Windows/Linux/MacOS: Pass serial ports device as arguments, e.g. "COM10", "COM11" or "ttyUSB0", "ttyUSB1"
 int main(int argc, char **argv) {
-    if (argc < 2)
+    if (argc < 2) {
+        std::cerr << "Error: No device specified" << std::endl;
         return 1;
+    }
 
     // add listener that opens the uart given as command line argument as soon as it appears
-    drivers.monitor.listenAdd([&](const std::filesystem::path &path, String name) {
-        debug::out << name << " (" << path.string() << ")\n";
+    drivers.monitor.listenAdd([&](DevicePath path, String name) {
+        debug::out << name << " (" << path << ")\n";
         if (name == argv[1])
             drivers.uart.open(path, Uart::Format::DEFAULT, 38400, 20ms);
     });
 #else
 int main() {
 #endif
-    send(drivers.loop, drivers.rs485, drivers.sendBuffer);
+    echo(drivers.loop, drivers.uart, drivers.sendBuffer);
 
     drivers.loop.run();
-
     return 0;
 }

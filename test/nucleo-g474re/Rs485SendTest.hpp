@@ -19,6 +19,7 @@ struct Drivers {
         gpio::PA9 | gpio::AF7, // USART1 TX (CN5 1)
         gpio::PA12, // DE (CN10 12)
         dma::DMA1_CH1_CH2_INFO,
+        nvic::Priority::LOW,
         USART1_CLOCK,
 
         // use USART2
@@ -27,6 +28,7 @@ struct Drivers {
         //gpio::PB3 | gpio::AF7, // USART2 TX (CN10 31)
         //gpio::PA12 | gpio::Config::INVERT, // nDE (CN10 12)
         //dma::DMA1_CH1_CH2_INFO,
+        //nvic::Priority::LOW,
         //USART2_CLOCK
 
         // use USART3
@@ -35,6 +37,7 @@ struct Drivers {
         //gpio::PB9 | gpio::AF7, // USART3 TX (CN5 9)
         //gpio::PA12, // DE (CN10 12)
         //dma::DMA1_CH1_CH2_INFO,
+        //nvic::Priority::LOW,
         //USART3_CLOCK
 
         uart::Config::DEFAULT,
